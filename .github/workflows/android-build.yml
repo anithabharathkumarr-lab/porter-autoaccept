@@ -4,7 +4,8 @@ name: Build Porter AutoAccept APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -32,27 +33,26 @@ jobs:
           from pathlib import Path
 
           path = Path("app/src/main/AndroidManifest.xml")
-
           print("Checking:", path)
           print("File exists:", path.exists())
-          print("File contents:")
-          print(path.read_text(encoding="utf-8"))
+
+          content = path.read_text(encoding="utf-8")
+          print("First line:", repr(content.splitlines()[0]))
 
           ET.parse(path)
-          print("XML syntax: OK")
+          print("MANIFEST XML OK")
           PY
-
-      - name: Build APK
-        run: gradle assembleDebug --stacktrace --console=plain 2>&1 | grep -E -A 8 -B 5 "What went wrong|Execution failed|Could not resolve|error:| e: |FAILURE:|Manifest merger"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Porter-AutoAccept-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Build APK
         run: |
           set -o pipefail
           gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
-          echo "BUILD EXIT CODE: ${PIPESTATUS[0]}"
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Porter-AutoAccept-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
