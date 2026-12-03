@@ -51,4 +51,8 @@ jobs:
           name: Porter-AutoAccept-APK
           path: app/build/outputs/apk/debug/app-debug.apk
 
-       
+      - name: Build APK
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+          echo "BUILD EXIT CODE: ${PIPESTATUS[0]}"
