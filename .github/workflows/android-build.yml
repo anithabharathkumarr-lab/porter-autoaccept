@@ -33,4 +33,22 @@ jobs:
         with:
           name: Porter-AutoAccept-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          
+
+       
+      - name: Verify Android Manifest
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          path = Path("app/src/main/AndroidManifest.xml")
+
+          print("Checking:", path)
+          print("File exists:", path.exists())
+          print("File contents:")
+          print(path.read_text(encoding="utf-8"))
+
+          ET.parse(path)
+          print("XML syntax: OK")
+          PY
+  
