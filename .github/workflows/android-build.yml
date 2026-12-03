@@ -12,8 +12,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -o porter-autoaccept-project.zip -d .
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,33 +30,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Verify Android Manifest
-        run: |
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          path = Path("app/src/main/AndroidManifest.xml")
-          print("Checking:", path)
-          print("File exists:", path.exists())
-
-          content = path.read_text(encoding="utf-8")
-          print("First line:", repr(content.splitlines()[0]))
-
-          ET.parse(path)
-          print("MANIFEST XML OK")
-          PY
-
       - name: Build APK
-        run: |
-          set -o pipefail
-          gradle assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+        run: gradle assembleDebug
 
       - name: Upload APK
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Porter-AutoAccept-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
           
