@@ -43,7 +43,7 @@ jobs:
           PY
 
       - name: Build APK
-        run: gradle assembleDebug --stacktrace --info
+        run: gradle assembleDebug --stacktrace --console=plain 2>&1 | grep -E -A 8 -B 5 "What went wrong|Execution failed|Could not resolve|error:| e: |FAILURE:|Manifest merger"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
